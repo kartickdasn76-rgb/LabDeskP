@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabDesk - Booking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        header {
+            background: #4e73df;
+            background-image: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin: 0;
+        }
+        
+        .admin-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .page {
+            display: none;
+            padding: 20px;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #4e73df;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2e59d9;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fc;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f6f9ff;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .toggle-text {
+            margin-right: 10px;
+            font-weight: 500;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4e73df;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .whatsapp-btn:hover {
+            background: #128C7E;
+        }
+        
+        .whatsapp-btn i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .permission-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .permission-on {
+            background: #e6f4ea;
+            color: #34a853;
+        }
+        
+        .permission-off {
+            background: #fce8e6;
+            color: #ea4335;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>LabDesk</h1>
+                <button class="admin-btn" onclick="openAdminModal()"><i class="fas fa-lock"></i> Admin Panel</button>
+            </div>
+        </header>
+
+        <!-- Page 1: User Login -->
+        <div id="loginPage" class="page active">
+            <div class="card">
+                <h2>User Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPhone">Phone Number (10 digits)</label>
+                        <input type="tel" id="userPhone" placeholder="Enter your phone number" pattern="[0-9]{10}" required>
+                    </div>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2>Available Tests</h2>
+                <div class="form-group">
+                    <input type="text" id="testSearch" placeholder="Search for tests...">
+                </div>
+                <table id="testsTable">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>MRP</th>
+                            <th>Discount Price</th>
+                            <th>You Save</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FBS</td>
+                            <td>50</td>
+                            <td>40</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td>PPBS</td>
+                            <td>50</td>
+                            <td>40</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td>CBC</td>
+                            <td>350</td>
+                            <td>210</td>
+                            <td>140</td>
+                        </tr>
+                        <tr>
+                            <td>Lipid Profile</td>
+                            <td>600</td>
+                            <td>500</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Thyroid Profile</td>
+                            <td>700</td>
+                            <td>600</td>
+                            <td>100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Page 2: Booking Page -->
+        <div id="bookingPage" class="page">
+            <div class="card">
+                <h2>Book Tests</h2>
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name</label>
+                        <input type="text" id="patientName" placeholder="Enter patient's name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientPhone">Phone Number</label>
+                        <input type="tel" id="patientPhone" placeholder="Enter phone number" pattern="[0-9]{10}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientAge">Age</label>
+                        <input type="number" id="patientAge" placeholder="Enter age" min="1" max="120" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientGender">Gender</label>
+                        <select id="patientGender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectedTests">Selected Tests</label>
+                        <textarea id="selectedTests" rows="3" placeholder="Selected tests will appear here" readonly></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingDate">Booking Date</label>
+                        <input type="date" id="bookingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingTime">Booking Time</label>
+                        <input type="time" id="bookingTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Amount: ₹<span id="totalAmount">0</span></label>
+                    </div>
+                    <button type="submit" id="bookBtn">Confirm Booking</button>
+                    <button type="button" class="whatsapp-btn" id="whatsappBtn" disabled>
+                        <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page 3: Admin Panel -->
+        <div id="adminPage" class="page">
+            <div class="card">
+                <h2>Admin Panel - User Management</h2>
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Booking Permission</th>
+                            <th>Test Entry Permission</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Doe</td>
+                            <td>9876543210</td>
+                            <td>
+                                <div class="toggle-container">
+                                    <span class="toggle-text">Off</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="toggle-text">On</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="toggle-container">
+                                    <span class="toggle-text">Off</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="toggle-text">On</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h2>Test Management</h2>
+                <form id="testForm">
+                    <div class="form-group">
+                        <label for="testName">Test Name</label>
+                        <input type="text" id="testName" placeholder="Enter test name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="testMRP">MRP (₹)</label>
+                        <input type="number" id="testMRP" placeholder="Enter MRP" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="testDiscount">Discount Price (₹)</label>
+                        <input type="number" id="testDiscount" placeholder="Enter discount price" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>You Save: ₹<span id="youSave">0</span></label>
+                    </div>
+                    <button type="submit">Add Test</button>
+                </form>
+                
+                <h3 style="margin-top: 20px;">All Tests</h3>
+                <table id="adminTestsTable">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>MRP</th>
+                            <th>Discount Price</th>
+                            <th>You Save</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FBS</td>
+                            <td>50</td>
+                            <td>40</td>
+                            <td>10</td>
+                            <td>
+                                <button style="background: #f44336;"><i class="fas fa-trash"></i></button>
+                                <button style="background: #ff9800;"><i class="fas fa-edit"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>PPBS</td>
+                            <td>50</td>
+                            <td>40</td>
+                            <td>10</td>
+                            <td>
+                                <button style="background: #f44336;"><i class="fas fa-trash"></i></button>
+                                <button style="background: #ff9800;"><i class="fas fa-edit"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CBC</td>
+                            <td>350</td>
+                            <td>210</td>
+                            <td>140</td>
+                            <td>
+                                <button style="background: #f44336;"><i class="fas fa-trash"></i></button>
+                                <button style="background: #ff9800;"><i class="fas fa-edit"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Access Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <h2>Admin Access</h2>
+            <div class="form-group">
+                <label for="adminCode">Enter Admin Code</label>
+                <input type="password" id="adminCode" placeholder="Enter admin code" required>
+            </div>
+            <button onclick="checkAdminCode()">Submit</button>
+            <button style="background: #f44336;" onclick="closeAdminModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Current page management
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Admin modal functions
+        function openAdminModal() {
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        function checkAdminCode() {
+            const code = document.getElementById('adminCode').value;
+            if (code === '5566') {
+                showPage('adminPage');
+                closeAdminModal();
+            } else {
+                alert('Invalid admin code!');
+            }
+        }
+
+        // Test search functionality
+        document.getElementById('testSearch').addEventListener('input', function() {
+            const searchText = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#testsTable tbody tr');
+            
+            rows.forEach(row => {
+                const testName = row.cells[0].textContent.toLowerCase();
+                if (testName.includes(searchText)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Calculate "You Save" in test form
+        document.getElementById('testMRP').addEventListener('input', calculateSave);
+        document.getElementById('testDiscount').addEventListener('input', calculateSave);
+        
+        function calculateSave() {
+            const mrp = parseFloat(document.getElementById('testMRP').value) || 0;
+            const discount = parseFloat(document.getElementById('testDiscount').value) || 0;
+            const save = mrp - discount;
+            document.getElementById('youSave').textContent = save.toFixed(2);
+        }
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const phone = document.getElementById('userPhone').value;
+            
+            // Simple validation for 10 digit phone
+            if (phone.length !== 10 || isNaN(phone)) {
+                alert('Please enter a valid 10-digit phone number');
+                return;
+            }
+            
+            // For demo purposes, just go to booking page
+            showPage('bookingPage');
+        });
+
+        // Initialize date field to today
+        document.getElementById('bookingDate').valueAsDate = new Date();
+
+        // Close modal if clicked outside
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('adminModal')) {
+                closeAdminModal();
+            }
+        });
+
+        // Demo data for users table
+        const users = [
+            { name: 'John Doe', phone: '9876543210', bookingPermission: false, testPermission: false },
+            { name: 'Jane Smith', phone: '8765432109', bookingPermission: true, testPermission: false },
+            { name: 'Robert Johnson', phone: '7654321098', bookingPermission: true, testPermission: true }
+        ];
+
+        // Populate users table
+        const usersTable = document.getElementById('usersTable');
+        users.forEach(user => {
+            const row = usersTable.insertRow();
+            row.insertCell(0).textContent = user.name;
+            row.insertCell(1).textContent = user.phone;
+            
+            // Booking permission cell
+            const bookingCell = row.insertCell(2);
+            bookingCell.innerHTML = `
+                <div class="toggle-container">
+                    <span class="toggle-text">Off</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" ${user.bookingPermission ? 'checked' : ''}>
+                        <span class="slider"></span>
+                    </label>
+                    <span class="toggle-text">On</span>
+                </div>
+            `;
+            
+            // Test permission cell
+            const testCell = row.insertCell(3);
+            testCell.innerHTML = `
+                <div class="toggle-container">
+                    <span class="toggle-text">Off</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" ${user.testPermission ? 'checked' : ''}>
+                        <span class="slider"></span>
+                    </label>
+                    <span class="toggle-text">On</span>
+                </div>
+            `;
+        });
+
+        // Enable WhatsApp button after booking
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('whatsappBtn').disabled = false;
+            alert('Booking confirmed! You can now share via WhatsApp.');
+        });
+
+        // WhatsApp share functionality
+        document.getElementById('whatsappBtn').addEventListener('click', function() {
+            const patientName = document.getElementById('patientName').value;
+            const patientPhone = document.getElementById('patientPhone').value;
+            const bookingDate = document.getElementById('bookingDate').value;
+            const bookingTime = document.getElementById('bookingTime').value;
+            const tests = document.getElementById('selectedTests').value;
+            const amount = document.getElementById('totalAmount').textContent;
+            
+            const message = `LabDesk Booking Confirmation%0A%0AName: ${patientName}%0APhone: ${patientPhone}%0ADate: ${bookingDate}%0ATime: ${bookingTime}%0ATests: ${tests}%0AAmount: ₹${amount}%0A%0AThank you for choosing LabDesk!`;
+            
+            window.open(`https://wa.me/?text=${message}`, '_blank');
+        });
+    </script>
+</body>
+</html>
